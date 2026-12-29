@@ -55,17 +55,17 @@
 
 
   /* === Button Colors === */
-  --primary: hsl(143, 57%, 47%);
+  --primary: #177a3c; /* dark enough for white text on buttons */
   --primary-foreground: hsl(0, 0%, 100%);
 
   /* === Radius variables === */
   --radius: 0.625rem;
 
   /* === Color variables === */
-  --background: oklch(1 0 0); /* white */
+  --background: #eaf2ed; /* soft sage page, so white cards stand out */
   --foreground: #0d0d0d; /* Main text color */
   --foreground-secondary: #333333; /* Secondary text */
-  --foreground-muted: #666666; /* Muted/light text */
+  --foreground-muted: #56605a; /* Muted/light text */
   --foreground-disabled: #999999; /* Disabled text */
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.141 0.005 285.823);
@@ -143,6 +143,10 @@
   html {
     scroll-behavior: smooth;
   }
+  /* Stop the page scrolling behind the mobile menu */
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
   /* html {
     --font-heading: var(--font-urbanist);
     --font-body: var(--font-inter);
@@ -170,6 +174,74 @@
   background-repeat: no-repeat;
 }
 
+.surface-card {
+  @apply rounded-[32px] sm:rounded-[44px] border border-[#D5E4DB] bg-card shadow-[0_10px_30px_#1C3A2A0F];
+}
+
+/* === Micro-interactions === */
+.surface-card {
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+.card-icon,
+.card-media {
+  transition: scale 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    rotate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.nav-link {
+  background: linear-gradient(currentColor, currentColor) left bottom / 0 2px
+    no-repeat;
+  padding-block: 4px;
+  transition: background-size 0.25s ease-out, color 0.15s;
+}
+.nav-link:focus-visible {
+  background-size: 100% 2px;
+}
+/* Only with a real pointer, so taps don't leave cards stuck "hovered" */
+@media (hover: hover) {
+  .surface-card:hover {
+    border-color: #9fcbb0;
+    box-shadow: 0 18px 40px #1c3a2a1f;
+  }
+  .surface-card:hover .card-icon,
+  .group:hover .card-icon {
+    scale: 1.08;
+    rotate: -6deg;
+  }
+  .surface-card:hover .card-media {
+    scale: 1.03;
+  }
+  .nav-link:hover {
+    background-size: 100% 2px;
+  }
+}
+
+/* Fade up while scrolling into view. Browsers without support, and people who
+   prefer reduced motion, simply see the content. */
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0px entry 140px;
+    }
+  }
+}
+.draw-line {
+  stroke-dasharray: 1;
+  animation: draw-line 0.7s ease-out;
+}
+@keyframes draw-line {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
 .script-font {
   font-family: var(--font-meow), cursive;
 }
@@ -180,11 +252,9 @@
 
 
 .hero-container {
-  @apply w-full mx-5 ; /* responsive padding */
-  max-width: 100%; /* take full width */
+  /* Full width on small screens, a centered panel from lg up */
+  @apply mx-auto w-full lg:w-[calc(100%-2rem)] lg:max-w-[1360px];
   background-size: cover;
-  margin-left: auto;
-  margin-right: auto;
 }
 
 @media (min-width: 1440px) {
@@ -193,6 +263,16 @@
   }
   .hero-shadow-bg {
     background-size: 120% auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }
 

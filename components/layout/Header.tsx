@@ -1,107 +1,141 @@
 "use client";
 
-import React, { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { Button } from "../ui/button";
-import { HiMenu, HiX } from "react-icons/hi";
 import Link from "next/link";
+import { HiMenu, HiX } from "react-icons/hi";
+import { cn } from "@/lib/utils";
+import { Button } from "../ui/button";
+
+const navLinks = [
+  { href: "#features", label: "Features" },
+  { href: "#testimonials", label: "Testimonials" },
+];
 
 const Header = () => {
-  const [open, setOpen] = useState<boolean>(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+  const menuRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // The menu is hidden from md up, so an open one must not keep the page inert.
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 768px)");
+    const onChange = () => desktop.matches && menuRef.current?.close();
+    desktop.addEventListener("change", onChange);
+    return () => desktop.removeEventListener("change", onChange);
+  }, []);
+
+  const openMenu = () => {
+    menuRef.current?.showModal();
+    setOpen(true);
+  };
+  const closeMenu = () => menuRef.current?.close();
 
   return (
-    <div className="container mt-8">
-      <div className="w-full md:mx-auto bg-white rounded-full border border-[#DEE5ED] flex items-center justify-between h-16 md:h-[72px] px-4 md:px-6 relative">
-        <div className="flex gap-2 items-center">
-          <Image src="/images/Logo.png" alt="Logo" width={38} height={38} />
-          <span className="font-semibold text-lg md:text-[20px]">
-            Expense Scout
-          </span>
-        </div>
+    <header
+      className={cn(
+        "pointer-events-none fixed inset-x-0 top-0 z-40 transition-[padding] duration-300 motion-reduce:transition-none",
+        scrolled ? "pt-3" : "pt-8"
+      )}
+    >
+      <div className="container">
+        <div
+          className={cn(
+            "pointer-events-auto w-full bg-white rounded-full border border-[#DEE5ED] flex items-center justify-between h-16 md:h-[72px] px-4 md:px-6 transition-shadow duration-300",
+            scrolled && "shadow-[0_8px_30px_#8C96A933]"
+          )}
+        >
+          <Link href="#top" className="flex gap-2 items-center rounded-full">
+            <Image src="/images/Logo.png" alt="" width={38} height={38} />
+            <span className="font-semibold text-lg md:text-[20px]">
+              Expense Scout
+            </span>
+          </Link>
 
-        <nav className="hidden md:flex flex-1 justify-center gap-5 items-center font-medium text-foreground-secondary">
-          <Link href="#features" className="hover:cursor-pointer hover:text-accent-foreground">Features</Link>
-          <Link href="#testimonials" className="hover:cursor-pointer hover:text-accent-foreground">Testimonials</Link>
-        </nav>
-
-        <div className="flex items-center gap-3">
-          <div className="hidden md:block">
-            <Button className="hover:bg-primary/90" variant="default" size="lg">
-              Get the App
-            </Button>
-          </div>
-
-          {/* Mobile menu button */}
-          <button
-            aria-label={open ? "Close menu" : "Open menu"}
-            aria-expanded={open}
-            onClick={() => setOpen((v) => !v)}
-            className="md:hidden p-2 rounded-full hover:bg-gray-100"
+          <nav
+            aria-label="Main"
+            className="hidden md:flex flex-1 justify-center gap-5 items-center font-medium text-foreground-secondary"
           >
-            {open ? <HiX size={22} /> : <HiMenu size={22} />}
+            {navLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="nav-link hover:text-primary"
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+
+          <Button asChild size="lg" className="hidden md:inline-flex">
+            <Link href="#download">Get the App</Link>
+          </Button>
+
+          <button
+            type="button"
+            aria-label="Open menu"
+            aria-haspopup="dialog"
+            aria-expanded={open}
+            onClick={openMenu}
+            className="md:hidden p-2.5 rounded-full cursor-pointer transition active:scale-90 hover:bg-gray-100"
+          >
+            <HiMenu size={22} />
           </button>
         </div>
-
-        {/* Mobile slide-over menu */}
-        {open && (
-          <>
-            <div
-              className="fixed inset-0 z-40 bg-black/40"
-              onClick={() => setOpen(false)}
-            />
-
-            <aside className="fixed right-0 top-0 z-50 h-full w-72 bg-white shadow-lg p-6 flex flex-col gap-6">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Image
-                    src="/images/Logo.png"
-                    alt="Logo"
-                    width={30}
-                    height={30}
-                  />
-                  <span className="font-semibold">Expense Scout</span>
-                </div>
-                <button
-                  aria-label="Close menu"
-                  onClick={() => setOpen(false)}
-                  className="p-1 rounded-md hover:bg-gray-100"
-                >
-                  <HiX size={20} />
-                </button>
-              </div>
-
-              <nav className="flex flex-col gap-4 mt-2">
-                <Link
-                  href="#features"
-                  onClick={() => setOpen(false)}
-                  className="text-lg font-medium"
-                >
-                  Features
-                </Link>
-                <Link
-                  href="#testimonials"
-                  onClick={() => setOpen(false)}
-                  className="text-lg font-medium"
-                >
-                  Testimonials
-                </Link>
-              </nav>
-
-              <div className="mt-auto">
-                <Button
-                  variant="default"
-                  size="lg"
-                  className="hover:bg-primary/90"
-                  onClick={() => setOpen(false)}
-                >
-                  Get the App
-                </Button>
-              </div>
-            </aside>
-          </>
-        )}
       </div>
-    </div>
+
+      {/* Mobile menu. A modal <dialog> handles Escape and keeps focus inside. */}
+      <dialog
+        ref={menuRef}
+        aria-label="Menu"
+        onClose={() => setOpen(false)}
+        onClick={(e) => e.target === e.currentTarget && closeMenu()}
+        className="pointer-events-auto m-0 ml-auto h-dvh max-h-none w-72 max-w-[85vw] translate-x-full bg-white shadow-lg transition-[translate,display,overlay] transition-discrete duration-300 open:translate-x-0 starting:open:translate-x-full motion-reduce:transition-none backdrop:bg-black/40 md:hidden"
+      >
+        <div className="flex h-full flex-col gap-6 p-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Image src="/images/Logo.png" alt="" width={30} height={30} />
+              <span className="font-semibold">Expense Scout</span>
+            </div>
+            <button
+              type="button"
+              aria-label="Close menu"
+              onClick={closeMenu}
+              className="p-2.5 -mr-2.5 rounded-full cursor-pointer transition active:scale-90 hover:bg-gray-100"
+            >
+              <HiX size={20} />
+            </button>
+          </div>
+
+          <nav aria-label="Mobile" className="flex flex-col">
+            {navLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={closeMenu}
+                className="py-3 text-lg font-medium"
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+
+          <Button asChild size="lg" className="mt-auto w-full">
+            <Link href="#download" onClick={closeMenu}>
+              Get the App
+            </Link>
+          </Button>
+        </div>
+      </dialog>
+    </header>
   );
 };
 

@@ -15,7 +15,7 @@ const inter = Inter({
   weight: ["300", "400", "500", "600", "700", "800"], // Light to ExtraBold
 });
 
-export const meowScript = Meow_Script({
+const meowScript = Meow_Script({
   variable: "--font-meow",
   subsets: ["latin"],
   weight: "400", // Meow Script only has one weight

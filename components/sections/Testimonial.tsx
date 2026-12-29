@@ -1,5 +1,5 @@
 "use client";
-import React, { useRef } from "react";
+import React from "react";
 import TestimonialCard from "../ui/TestimonialCard";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Pagination, Navigation } from "swiper/modules";
@@ -110,11 +110,9 @@ const testimonialData = [
 ];
 
 const Testimonial = ({}) => {
-  const prevRef = useRef(null);
-  const nextRef = useRef(null);
   return (
-    <div className="mt-16">
-      <div className="md:mb-32 mb-16 flex flex-col gap-16  min-w-[400px] container ">
+    <section id="testimonials" className="mt-16 scroll-mt-24 md:scroll-mt-28">
+      <div className="md:mb-32 mb-16 flex flex-col gap-10 md:gap-16 container">
         <div className="md:max-w-[807px] ">
           <div>
             {" "}
@@ -122,14 +120,19 @@ const Testimonial = ({}) => {
             <p className="text-xs mb-2">TESTIMONIALS</p>
             <div className="flex flex-col md:flex-row gap-10 justify-between">
               <div>
-                <h2 className="font-bold text-5xl">
-                  Don’t Take Our Word For It! <br />
+                <h2 className="font-bold text-[28px] md:text-[38px] leading-tight">
+                  Don’t Take Our Word For It!{" "}
+                  <br className="hidden sm:block" />
                   Hear It From Our Customers.
                 </h2>
               </div>
 
-              <div className="flex flex-row justify-center gap-1 py-1   border border-black/10 rounded-4xl w-[90px] ">
-                <button className="hover:cursor-pointer custom-prev">
+              <div className="flex flex-row justify-center gap-1 py-1   border border-black/10 rounded-4xl w-[90px] shrink-0 self-start md:self-center">
+                <button
+                  type="button"
+                  aria-label="Previous testimonials"
+                  className="custom-prev cursor-pointer rounded-full transition enabled:hover:scale-105 enabled:active:scale-90 disabled:cursor-default disabled:opacity-40"
+                >
                   {" "}
                   <BsArrowLeftCircleFill
                     size={40}
@@ -137,7 +140,11 @@ const Testimonial = ({}) => {
                     className="text-black"
                   />
                 </button>
-                <button className="hover:cursor-pointer ring-offset-black custom-next">
+                <button
+                  type="button"
+                  aria-label="Next testimonials"
+                  className="custom-next cursor-pointer rounded-full transition enabled:hover:scale-105 enabled:active:scale-90 disabled:cursor-default disabled:opacity-40"
+                >
                   {" "}
                   <BsArrowRightCircleFill size={40} color="#34BC68" />
                 </button>
@@ -161,7 +168,7 @@ const Testimonial = ({}) => {
                 768: { slidesPerView: 2 }, // tablets (≥768px)
                 1024: { slidesPerView: 3 }, // desktops (≥1024px)
               }}
-              className="mySwiper"
+              className="mySwiper pb-12!"
               style={
                 { "--swiper-theme-color": "#10B981" } as React.CSSProperties
               }
@@ -169,7 +176,7 @@ const Testimonial = ({}) => {
               {testimonialData.map((t, index) => (
                 <SwiperSlide
                   key={index}
-                  className="h-full flex w-[350px] sm:w-[380px]"
+                  className="h-auto!"
                 >
                   <TestimonialCard
                     image={t.image}
@@ -184,7 +191,7 @@ const Testimonial = ({}) => {
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 };
 
